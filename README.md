@@ -1,143 +1,61 @@
-# 🎲 Tablero de Galton — Simulación Interactiva
+# Tablero de Galton — Laboratorio 3D & Análisis Estadístico
 
-Simulación animada del Tablero de Galton (Quincunx) con análisis estadístico completo. Todo construido con React + JS puro, sin backend ni dependencias externas pesadas.
-
----
-
-## 📦 Estructura del proyecto
-
-```
-galton-board/
-├── index.html              ← Entrada HTML (Vite la sirve directamente)
-├── vite.config.js          ← Configuración de Vite
-├── package.json            ← Dependencias y scripts
-├── README.md               ← Este archivo
-└── src/
-    ├── main.jsx            ← Punto de montaje de React
-    └── App.jsx             ← Toda la aplicación (simulación + análisis)
-```
+Simulador 3D fotorrealista del Tablero de Galton (*Quincunx / Bean Machine*) diseñado con el lenguaje visual **Apple Liquid Glass** (superficies ópticas translúcidas, refracción especular, físicas de resorte, tipografía SF Pro con cifras tabulares y modos Oscuro/Claro adaptativos) y respaldado por un **motor estadístico de precisión verificado contra SciPy 1.17.0**.
 
 ---
 
-## 🚀 Instalación y uso local
+## Arquitectura del proyecto
 
-**Requisitos:** Node.js 18 o superior instalado.
-
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/TU_USUARIO/galton-board.git
-cd galton-board
-
-# 2. Instalar dependencias
-npm install
-
-# 3. Iniciar servidor de desarrollo
-npm run dev
 ```
-
-Abre `http://localhost:5173` en tu navegador.
+tablero-galton-simulator/
+├── index.html                           ← Entrada HTML
+├── main.jsx                             ← Punto de montaje de React 18
+├── App.jsx                              ← Estudio principal + Inspector Liquid Glass + Laboratorio
+├── vite.config.js                       ← Configuración de Vite con code-splitting para Three.js
+├── src/
+│   ├── math/statistics.js               ← Motor estadístico exacto verificado contra SciPy
+│   ├── physics/galtonPhysics.js         ← Cinemática 3D parabólica independiente del framerate
+│   ├── audio/galtonAudio.js             ← Síntesis acústica cristalina opcional (Web Audio API)
+│   ├── components/
+│   │   ├── GaltonBoard3D.jsx            ← Escena WebGL PBR 3D en tiempo real (Three.js)
+│   │   ├── LiquidGlass.jsx              ← Primitivas Apple Liquid Glass (GlassCard, SegmentedControl, Sliders)
+│   │   ├── AnalyticsCharts.jsx          ← Gráficos SVG interactivos (Histograma, CDF escalonada, Q-Q con IC 95%)
+│   │   └── StatisticalTestsPanel.jsx    ← Pruebas χ², G-Test, Shapiro-Wilk AS R94, D'Agostino-Pearson, Anderson-Darling
+│   └── styles/liquid-glass.css          ← Sistema de diseño completo Liquid Glass (Oscuro y Claro)
+├── blender/
+│   └── generate_galton_board.py         ← Generador procedural paramétrico para Blender 4.x / Cycles
+└── tests/
+    ├── statistics.test.js               ← Suite de pruebas matemáticas (precisión vs SciPy)
+    └── physics.test.js                  ← Suite de pruebas físicas (insesgadez Binomial y pausa real)
+```
 
 ---
 
-## 🌐 Deploy a GitHub Pages
+## Instalación y ejecución local
 
-Este es el paso clave. Se hace una sola vez y luego cada actualización es automática.
-
-### Paso 1 — Crear el repositorio en GitHub
-
-Ve a https://github.com/new, crea un repositorio público con cualquier nombre (ej: `galton-board`), y haz push de estos archivos.
-
-### Paso 2 — Instalar gh-pages (si no lo hiciste con npm install)
+**Requisitos:** Node.js 18 o superior.
 
 ```bash
 npm install
+npm test        # Ejecuta las 10 pruebas unitarias matemáticas y físicas
+npm run dev     # Inicia el servidor local en http://localhost:5173
+npm run build   # Genera el bundle optimizado en dist/
 ```
 
-Esto ya instala `gh-pages` porque está en las devDependencies.
+### Escena paramétrica opcional en Blender 4.x
 
-### Paso 3 — Hacer deploy
+Si deseas abrir y renderizar la misma geometría en Blender con Cycles:
 
 ```bash
-npm run deploy
-```
-
-Este comando hace automáticamente:
-1. Ejecuta `vite build` → genera la carpeta `dist/` con todo optimizado
-2. Toma esa carpeta `dist/` y la publica en la rama `gh-pages` de tu repositorio
-
-### Paso 4 — Activar GitHub Pages
-
-1. Ve a tu repositorio en GitHub
-2. Settings → Pages
-3. En "Branch" selecciona `gh-pages`
-4. En "Folder" selecciona `/ (root)`
-5. Click Save
-
-En menos de un minuto tu app estará en:
-```
-https://TU_USUARIO.github.io/galton-board/
-```
-
-### Actualizar en el futuro
-
-Cada vez que hagas cambios:
-```bash
-git add .
-git commit -m "descripción del cambio"
-git push origin main
-npm run deploy
+blender --python blender/generate_galton_board.py
 ```
 
 ---
 
-## 📊 Funcionalidades
+## Precisión estadística verificada contra SciPy
 
-### Simulación
-- Física de partículas con colisión contra pines
-- Cantidad de bolitas configurable (10 – 2000)
-- Control de velocidad (0.5x – 5x)
-- Pausar / reanudar / reiniciar
-
-### Análisis estadístico
-- **Estadísticas descriptivas:** media, mediana, moda, varianza, desviación estándar, rango
-- **Forma de la distribución:** skewness y kurtosis con interpretación automática
-- **Gráfico de frecuencias** con curva normal teórica superpuesta
-- **CDF** (distribución acumulativa) observada vs teórica
-- **Q-Q Plot** para diagnóstico visual de normalidad
-- **Pruebas de normalidad:**
-  - Shapiro-Wilk
-  - D'Agostino-Pearson
-  - Anderson-Darling (con tabla de niveles de significancia)
-- **Tabla de frecuencias** con porcentajes y frecuencia acumulada
-- **Exportación a CSV** con todos los datos y resultados
-
----
-
-## 🛠️ Tech Stack
-
-| Tecnología | Uso |
-|---|---|
-| **React 18** | Interfaz de usuario y manejo de estado |
-| **Recharts** | Gráficos (barras, líneas, scatter) |
-| **Canvas API** | Animación del tablero de Galton |
-| **JS puro** | Todas las fórmulas estadísticas (sin scipy ni backend) |
-| **Vite** | Bundler y servidor de desarrollo |
-| **gh-pages** | Deploy automático a GitHub Pages |
-
----
-
-## 📐 Matemáticas implementadas en JS
-
-Todas las pruebas estadísticas se implementaron desde cero usando aproximaciones matemáticas clásicas:
-
-- **CDF Normal:** Aproximación de Abramowitz & Stegun
-- **PPF (inversa normal):** Aproximación de Beasley-Springer-Moro
-- **Shapiro-Wilk:** Coeficientes por orden estadístico normal + p-value por aproximación de Royston (1992)
-- **D'Agostino-Pearson:** Estadístico K² combinando Z-scores de skewness y kurtosis
-- **Anderson-Darling:** Estadístico A² con corrección de sesgo + valores críticos tabulados
-
----
-
-## 📜 Licencia
-
-Este proyecto es de uso libre. Puedes modificarlo y distribuirlo sin restricciones.
+- **Funciones especiales (`erfc` Cody 1969, `normalPPF` Acklam + refinamiento Halley, `chiSquarePValue` Lanczos + Lentz):** precisión de doble punto flotante (`~10⁻¹³ – 10⁻¹⁵`).
+- **Bondad de ajuste exacta a $\text{Binomial}(R, p)$:** prueba **Pearson $\chi^2$** con agrupación automática de colas (regla de Cochran $E \ge 5$), **G-Test** de razón de verosimilitud, Distancia de Variación Total (TVD) y cota de De Moivre–Laplace.
+- **Shapiro-Wilk (Royston 1995 AS R94):** pesos polinomiales exactos $a_n, a_{n-1}$ y $p$-value exacto para $n \le 11$ y $n \ge 12$ (error máximo $< 2.5 \times 10^{-8}$ frente a `scipy.stats.shapiro`).
+- **D'Agostino-Pearson Omnibus $K^2$:** transformaciones exactas Johnson $S_U$ (`skewtest`) y Anscombe-Glynn (`kurtosistest`) (error máximo $< 4 \times 10^{-12}$ frente a `scipy.stats.normaltest`).
+- **Anderson-Darling (Stephens 1986):** tabla moderna de valores críticos (`0.561, 0.631, 0.752, 0.873, 1.035`), $p$-value de Tabla 4.9 y comparación transparente con corrección de continuidad ($\pm 0.5$) para explicar los empates discretos.
